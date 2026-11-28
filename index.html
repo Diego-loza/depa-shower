@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¡Nos mudamos! Depa Shower</title>
+<meta name="description" content="Te invitamos a conocer nuestro nuevo depa. Confirma tu asistencia y elige un regalo.">
+<meta property="og:title" content="¡Nos mudamos! Depa Shower">
+<meta property="og:description" content="Open house en nuestro nuevo depa. Confirma tu asistencia aquí.">
+<meta property="og:image" content="img/sala.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+tailwind.config = { theme: { extend: {
+  colors: { linen:'#F4EEE3', greige:'#E4DBCB', oak:'#C99B62', oakd:'#8F6A3C', cork:'#B98A5B', sage:'#5E7A55', ink:'#3B2F25' },
+  fontFamily: { display:['"Bricolage Grotesque"','system-ui','sans-serif'], sans:['Figtree','system-ui','sans-serif'] }
+}}}
+</script>
+<style>
+  body{background:#F4EEE3;color:#3B2F25}
+  /* tira de luz LED bajo cada repisa */
+  .repisa{position:relative}
+  .repisa::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;border-radius:3px;
+    background:linear-gradient(90deg,transparent,#FFD99A,transparent);box-shadow:0 6px 18px 2px rgba(255,200,120,.55)}
+  .agotado::after{display:none}
+  .grain{background-image:repeating-linear-gradient(95deg,rgba(143,106,60,.06) 0 2px,transparent 2px 9px)}
+  :focus-visible{outline:3px solid #5E7A55;outline-offset:2px}
+  @keyframes llave{0%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}100%{transform:rotate(-14deg)}}
+  .llave{display:inline-block;transform-origin:50% 10%;animation:llave 3.4s ease-in-out infinite}
+  dialog::backdrop{background:rgba(59,47,37,.55)}
+  @media (prefers-reduced-motion:reduce){.llave{animation:none}*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body class="font-sans antialiased">
+
+<!-- HERO -->
+<header class="grain">
+  <div class="max-w-3xl mx-auto px-5 pt-14 pb-10">
+    <p class="text-sage font-semibold mb-3"><span class="llave">🔑</span> Recibimos las llaves</p>
+    <h1 class="font-display font-extrabold text-5xl sm:text-7xl leading-[0.95] tracking-tight">¡Nos mudamos!</h1>
+    <p class="font-display font-bold text-2xl sm:text-3xl text-oakd mt-3">Depa Shower · Open House</p>
+    <p class="mt-5 text-lg max-w-xl">Ven a conocer nuestro nuevo depa, brinda con nosotros y ayúdanos a estrenarlo. Confirma abajo y, si quieres, elige un regalo de la lista.</p>
+
+    <dl class="mt-8 grid sm:grid-cols-3 gap-3">
+      <div class="bg-linen rounded-xl border border-greige p-4"><dt class="text-sm text-oakd font-semibold">Fecha</dt><dd id="d-fecha" class="font-display font-bold text-xl mt-1"></dd></div>
+      <div class="bg-linen rounded-xl border border-greige p-4"><dt class="text-sm text-oakd font-semibold">Hora</dt><dd id="d-hora" class="font-display font-bold text-xl mt-1"></dd></div>
+      <div class="bg-linen rounded-xl border border-greige p-4"><dt class="text-sm text-oakd font-semibold">Dirección</dt><dd id="d-dir" class="font-semibold mt-1 leading-snug"></dd></div>
+    </dl>
+
+    <div class="mt-5 flex flex-wrap gap-3">
+      <a id="b-maps" target="_blank" rel="noopener" class="px-5 py-3 rounded-full bg-ink text-linen font-semibold hover:bg-sage transition active:scale-95">Abrir en Google Maps</a>
+      <a id="b-waze" target="_blank" rel="noopener" class="px-5 py-3 rounded-full border-2 border-ink font-semibold hover:bg-greige transition active:scale-95">Abrir en Waze</a>
+      <a id="b-cal" target="_blank" rel="noopener" class="px-5 py-3 rounded-full border-2 border-ink font-semibold hover:bg-greige transition active:scale-95">Agregar a Google Calendar</a>
+    </div>
+  </div>
+
+  <div class="max-w-3xl mx-auto px-5 pb-12 grid grid-cols-2 gap-3">
+    <img src="img/sala-estudio.jpg" alt="Sala de estudio del depa" class="col-span-2 w-full h-72 sm:h-[26rem] object-cover object-[50%_65%] rounded-2xl" onerror="this.remove()">
+    <img src="img/sala.jpg" alt="Sala y estudio del depa" class="w-full h-56 sm:h-72 object-cover rounded-2xl" onerror="this.remove()">
+    <img src="img/lavanderia.jpg" alt="Lavandería del depa" class="w-full h-56 sm:h-72 object-cover rounded-2xl" onerror="this.remove()">
+  </div>
+</header>
+
+<main class="max-w-3xl mx-auto px-5">
+
+  <!-- REGALOS -->
+  <section id="regalos" class="py-10">
+    <h2 class="font-display font-extrabold text-3xl sm:text-4xl">Lista de regalos</h2>
+    <p class="mt-2 max-w-xl">Son solo ideas para equipar el depa. Cada regalo se puede elegir hasta agotar unidades, así evitamos repetidos.</p>
+    <div id="grid" class="mt-6 grid sm:grid-cols-2 gap-5" aria-live="polite"></div>
+  </section>
+
+  <!-- RSVP -->
+  <section id="rsvp" class="py-10 scroll-mt-4">
+    <div class="bg-oak/25 border border-oak/50 rounded-3xl p-6 sm:p-8">
+      <h2 class="font-display font-extrabold text-3xl sm:text-4xl">Confirma tu asistencia</h2>
+      <p class="mt-2">Solo necesitamos tu nombre y tu WhatsApp. Tu teléfono es privado y no se muestra a otros invitados.</p>
+      <form id="form" class="mt-6 space-y-4" novalidate>
+        <div>
+          <label for="nombre" class="block font-semibold mb-1">Nombre completo</label>
+          <input id="nombre" name="nombre" type="text" required autocomplete="name" maxlength="120" class="w-full rounded-xl border border-greige bg-white px-4 py-3 text-base focus:border-sage" placeholder="Ej. Ana Pérez">
+        </div>
+        <div>
+          <label for="telefono" class="block font-semibold mb-1">Teléfono / WhatsApp</label>
+          <input id="telefono" name="telefono" type="tel" required autocomplete="tel" inputmode="tel" maxlength="20" class="w-full rounded-xl border border-greige bg-white px-4 py-3 text-base focus:border-sage" placeholder="Ej. 987 654 321">
+        </div>
+        <div>
+          <label for="regalo" class="block font-semibold mb-1">Regalo que llevarás</label>
+          <select id="regalo" name="regalo" class="w-full rounded-xl border border-greige bg-white px-4 py-3 text-base focus:border-sage"></select>
+        </div>
+        <p id="err" class="hidden rounded-xl bg-white border-2 border-oakd px-4 py-3 font-medium" role="alert"></p>
+        <button id="btn" type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3 rounded-full bg-ink text-linen font-semibold text-lg hover:bg-sage transition active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed">
+          <svg id="spin" class="hidden animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" opacity=".25"/><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="4"/></svg>
+          <span id="btn-t">Confirmar asistencia</span>
+        </button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="text-center text-oakd py-10 px-5">Gracias por ser parte de este nuevo capítulo 🌿</footer>
+
+<!-- MODAL ÉXITO -->
+<dialog id="ok" class="rounded-3xl p-0 bg-linen text-ink max-w-sm w-[calc(100%-2rem)] shadow-2xl">
+  <div class="p-8 text-center">
+    <div class="text-5xl mb-3">🏡</div>
+    <h3 class="font-display font-extrabold text-2xl">¡Asistencia confirmada!</h3>
+    <p id="ok-msg" class="mt-2"></p>
+    <button id="ok-x" class="mt-6 px-6 py-3 rounded-full bg-ink text-linen font-semibold hover:bg-sage transition active:scale-95">Listo</button>
+  </div>
+</dialog>
+
+<script>
+/* ============ CONFIGURACIÓN: pega tus datos aquí ============ */
+const SUPABASE_URL      = 'https://TU-PROYECTO.supabase.co';
+const SUPABASE_ANON_KEY = 'TU_ANON_KEY';
+
+const EVENTO = {
+  titulo:    'Depa Shower / Open House',
+  fecha:     'Sábado 20 de diciembre de 2026',   // texto visible
+  hora:      '4:00 p. m. – 9:00 p. m.',          // texto visible
+  direccion: 'Av. Ejemplo 123, Dpto. 405, Lima', // texto visible y búsqueda en mapas
+  inicioISO: '2026-12-20T16:00',                 // hora local, para el calendario
+  finISO:    '2026-12-20T21:00',
+  detalles:  '¡Ven a conocer nuestro nuevo depa!'
+};
+/* ============================================================ */
+
+const $ = id => document.getElementById(id);
+const configurado = !SUPABASE_URL.includes('TU-PROYECTO');
+const sb = configurado ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+let regalos = [];
+
+// Hero
+$('d-fecha').textContent = EVENTO.fecha;
+$('d-hora').textContent  = EVENTO.hora;
+$('d-dir').textContent   = EVENTO.direccion;
+const q = encodeURIComponent(EVENTO.direccion);
+$('b-maps').href = `https://www.google.com/maps/search/?api=1&query=${q}`;
+$('b-waze').href = `https://waze.com/ul?q=${q}&navigate=yes`;
+const fmt = s => s.replace(/[-:]/g, '') + (s.length === 16 ? '00' : '');
+$('b-cal').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+  + `&text=${encodeURIComponent(EVENTO.titulo)}&dates=${fmt(EVENTO.inicioISO)}/${fmt(EVENTO.finISO)}`
+  + `&location=${q}&details=${encodeURIComponent(EVENTO.detalles)}`;
+
+const urlSegura = u => /^https?:\/\//i.test(u || '');
+
+async function cargarRegalos() {
+  if (!configurado) { regalos = []; render('Falta configurar SUPABASE_URL y SUPABASE_ANON_KEY en index.html.'); return; }
+  try {
+    const { data, error } = await sb.from('regalos').select('*').order('id', { ascending: true });
+    if (error) throw error;
+    regalos = data || [];
+    render();
+  } catch (e) {
+    console.error(e);
+    render('No pudimos cargar la lista de regalos. Recarga la página en unos segundos.');
+  }
+}
+
+function render(mensaje) {
+  const grid = $('grid');
+  grid.replaceChildren();
+  if (mensaje || !regalos.length) {
+    const p = document.createElement('p');
+    p.className = 'sm:col-span-2 bg-linen border border-greige rounded-xl p-4';
+    p.textContent = mensaje || 'Aún no hay regalos en la lista. Puedes confirmar tu asistencia igualmente.';
+    grid.append(p);
+  }
+  regalos.forEach(r => {
+    const libre = r.cantidad > 0;
+    const card = document.createElement('article');
+    card.className = 'repisa ' + (libre ? '' : 'agotado opacity-55 ') + 'bg-white border border-greige rounded-2xl p-5 pb-6 flex flex-col gap-3';
+
+    const top = document.createElement('div');
+    top.className = 'flex items-start justify-between gap-3';
+    const h = document.createElement('h3');
+    h.className = 'font-display font-bold text-xl leading-tight';
+    h.textContent = r.nombre;
+    const badge = document.createElement('span');
+    badge.className = 'shrink-0 text-sm font-semibold rounded-full px-3 py-1 ' + (libre ? 'bg-sage/15 text-sage' : 'bg-greige text-ink');
+    badge.textContent = libre ? `Quedan ${r.cantidad}` : 'Agotado / Ya elegido';
+    top.append(h, badge);
+    card.append(top);
+
+    const acciones = document.createElement('div');
+    acciones.className = 'flex flex-wrap items-center gap-3 mt-auto';
+    if (urlSegura(r.link_recomendado)) {
+      const a = document.createElement('a');
+      a.href = r.link_recomendado; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.className = 'text-oakd font-semibold underline underline-offset-4 hover:text-sage';
+      a.textContent = 'Ver referencia';
+      acciones.append(a);
+    }
+    if (libre) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ml-auto px-4 py-2 rounded-full bg-ink text-linen font-semibold hover:bg-sage transition active:scale-95';
+      b.textContent = 'Elegir este regalo';
+      b.addEventListener('click', () => elegir(r.id));
+      acciones.append(b);
+    }
+    card.append(acciones);
+    grid.append(card);
+  });
+  llenarSelect();
+}
+
+function llenarSelect(preferido) {
+  const sel = $('regalo');
+  const actual = preferido ?? sel.value;
+  sel.replaceChildren(new Option('Prefiero llevar una sorpresa / Sin regalo seleccionado', ''));
+  regalos.filter(r => r.cantidad > 0).forEach(r =>
+    sel.add(new Option(`${r.nombre} (quedan ${r.cantidad})`, String(r.id))));
+  sel.value = [...sel.options].some(o => o.value === String(actual)) ? String(actual) : '';
+}
+
+function elegir(id) {
+  llenarSelect(id);
+  $('rsvp').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(() => $('nombre').focus({ preventScroll: true }), 600);
+}
+
+function error(msg) { const e = $('err'); e.textContent = msg; e.classList.toggle('hidden', !msg); }
+function cargando(on) {
+  $('btn').disabled = on;
+  $('spin').classList.toggle('hidden', !on);
+  $('btn-t').textContent = on ? 'Enviando…' : 'Confirmar asistencia';
+}
+
+$('form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  error('');
+  const nombre = $('nombre').value.trim();
+  const telefono = $('telefono').value.trim();
+  if (nombre.length < 2) return error('Escribe tu nombre completo.');
+  if (telefono.replace(/\D/g, '').length < 7) return error('Escribe un teléfono válido para contactarte.');
+  if (!configurado) return error('Falta configurar las credenciales de Supabase.');
+
+  const regaloId = $('regalo').value ? Number($('regalo').value) : null;
+  const nombreRegalo = regalos.find(r => r.id === regaloId)?.nombre;
+  cargando(true);
+  try {
+    const { error: err } = await sb.rpc('confirmar_asistencia', { p_nombre: nombre, p_telefono: telefono, p_regalo_id: regaloId });
+    if (err) throw err;
+    $('form').reset();
+    $('ok-msg').textContent = nombreRegalo
+      ? `Gracias, ${nombre.split(' ')[0]}. Anotamos tu regalo: ${nombreRegalo}. ¡Nos vemos en el depa!`
+      : `Gracias, ${nombre.split(' ')[0]}. ¡Nos vemos en el depa!`;
+    $('ok').showModal();
+    await cargarRegalos();
+  } catch (e) {
+    console.error(e);
+    error(regaloId !== null
+      ? 'Ese regalo acaba de ser elegido por otra persona. Elige otro de la lista o la opción de sorpresa y vuelve a confirmar.'
+      : 'No pudimos registrar tu asistencia. Revisa tus datos e inténtalo de nuevo.');
+    await cargarRegalos();
+  } finally { cargando(false); }
+});
+
+$('ok-x').addEventListener('click', () => $('ok').close());
+cargarRegalos();
+</script>
+</body>
+</html>
