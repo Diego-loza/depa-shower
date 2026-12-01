@@ -79,11 +79,15 @@ tailwind.config = { theme: { extend: {
   <section id="rsvp" class="py-10 scroll-mt-4">
     <div class="bg-oak/25 border border-oak/50 rounded-3xl p-6 sm:p-8">
       <h2 class="font-display font-extrabold text-3xl sm:text-4xl">Confirma tu asistencia</h2>
-      <p class="mt-2">Solo necesitamos tu nombre y tu WhatsApp. Tu teléfono es privado y no se muestra a otros invitados.</p>
+      <p class="mt-2">Necesitamos tu nombre, DNI y WhatsApp. Tu teléfono es privado y no se muestra a otros invitados.</p>
       <form id="form" class="mt-6 space-y-4" novalidate>
         <div>
           <label for="nombre" class="block font-semibold mb-1">Nombre completo</label>
           <input id="nombre" name="nombre" type="text" required autocomplete="name" maxlength="120" class="w-full rounded-xl border border-greige bg-white px-4 py-3 text-base focus:border-sage" placeholder="Ej. Ana Pérez">
+        </div>
+        <div>
+          <label for="dni" class="block font-semibold mb-1">DNI</label>
+          <input id="dni" name="dni" type="text" required inputmode="numeric" maxlength="20" class="w-full rounded-xl border border-greige bg-white px-4 py-3 text-base focus:border-sage" placeholder="Escribe tu DNI">
         </div>
         <div>
           <label for="telefono" class="block font-semibold mb-1">Teléfono / WhatsApp</label>
@@ -237,8 +241,10 @@ $('form').addEventListener('submit', async ev => {
   ev.preventDefault();
   error('');
   const nombre = $('nombre').value.trim();
+  const dni = $('dni').value.trim();
   const telefono = $('telefono').value.trim();
   if (nombre.length < 2) return error('Escribe tu nombre completo.');
+  if (!dni) return error('Escribe tu DNI.');
   if (telefono.replace(/\D/g, '').length < 7) return error('Escribe un teléfono válido para contactarte.');
   if (!configurado) return error('Falta configurar las credenciales de Supabase.');
 
@@ -246,7 +252,7 @@ $('form').addEventListener('submit', async ev => {
   const nombreRegalo = regalos.find(r => r.id === regaloId)?.nombre;
   cargando(true);
   try {
-    const { error: err } = await sb.rpc('confirmar_asistencia', { p_nombre: nombre, p_telefono: telefono, p_regalo_id: regaloId });
+    const { error: err } = await sb.rpc('confirmar_asistencia', { p_nombre: nombre, p_dni: dni, p_telefono: telefono, p_regalo_id: regaloId });
     if (err) throw err;
     $('form').reset();
     $('ok-msg').textContent = nombreRegalo
